@@ -51,8 +51,10 @@ async function main() {
   if (avisos.length > 20) log(`aviso: y ${avisos.length - 20} más`);
 
   const problemas = revisarCaidas(resumen, anterior);
-  if (problemas.length) {
-    console.error(`NO SE PUBLICA: bajaron mucho las cartas → ${problemas.join('; ')}`);
+  if (problemas.length && process.env.FORZAR === 'true') {
+    log(`se publica igual (forzado): ${problemas.join('; ')}`);
+  } else if (problemas.length) {
+    console.error(`NO SE PUBLICA: bajaron mucho las cartas → ${problemas.join('; ')}. Si fue a propósito, correr la tarea a mano con «forzar».`);
     process.exit(2);
   }
 

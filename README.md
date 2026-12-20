@@ -21,3 +21,14 @@ Las claves nunca se escriben en el código ni en los registros. En GitHub van co
 Cada archivo de juego trae `tablas` (expansión, rareza, tipo, arquetipo) y `columnas`, una lista por campo
 (ver `CAMPOS` en `src/transformar.js`). `id` y `variante` vienen como diferencia con la carta anterior;
 `desarmarColumnas()` los vuelve a armar. `-1` en una tabla significa «sin dato».
+
+## Publicación automática
+
+La tarea `.github/workflows/armar-lista.yml` corre cada hora (y a mano desde **Actions → Armar lista de singles → Run workflow**):
+corre las pruebas, arma la lista con los secretos `SHOPIFY_CLIENT_ID` y `SHOPIFY_CLIENT_SECRET` y la publica en la rama `gh-pages`,
+que sirve GitHub Pages en `https://gisesol.github.io/haru-buscador/`. Cada corrida reemplaza la copia anterior.
+
+- **Si falla**, GitHub manda un mail y el buscador sigue con la lista anterior.
+- **Si un juego bajó a menos de la mitad a propósito** (por ejemplo, muchas cartas pasadas a borrador), correrla a mano tildando «forzar».
+- **Para apagarla:** Actions → Armar lista de singles → «…» → Disable workflow.
+- **Para cambiar las claves:** generar un secreto nuevo en la app de dev.shopify.com y reemplazarlo en Settings → Secrets and variables → Actions.

@@ -1,0 +1,55 @@
+name: Armar lista de singles
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # cada hora, a los 17 minutos
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: 'Publicar aunque un juego baje a menos de la mitad de cartas'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: armar-lista
+  cancel-in-progress: false
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pruebas
+        run: npm test
+
+      - name: Armar la lista (solo lectura)
+        env:
+          SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+          SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
+          FORZAR: ${{ inputs.forzar || 'false' }}
+        run: node src/generar.js salida "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/resumen.json"
+
+      - name: Publicar en GitHub Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd salida
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Lista de singles $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Reemplaza la copia anterior: no acumula historial y mantiene activo el repositorio.
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" gh-pages
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null 2>&1 || true
