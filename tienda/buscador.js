@@ -712,6 +712,23 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
     }
 
     // ---------- carrito ----------
+    // Mismo efecto del tema: la imagen de la carta vuela hasta el ícono del carrito.
+    #volarAlCarrito(boton) {
+      try {
+        const icono = document.querySelector('.header-actions__cart-icon');
+        const img = boton.closest('.hb-carta')?.querySelector('img');
+        if (!icono || !img || !customElements.get('fly-to-cart')) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const vuelo = document.createElement('fly-to-cart');
+        vuelo.classList.add('fly-to-cart--quick');
+        vuelo.style.setProperty('background-image', `url(${img.currentSrc || img.src})`);
+        vuelo.style.setProperty('--start-opacity', '0');
+        vuelo.source = boton;
+        vuelo.destination = icono;
+        document.body.appendChild(vuelo);
+      } catch { /* el efecto es solo decorativo */ }
+    }
+
     async #agregar(boton) {
       if (boton.getAttribute('aria-busy') === 'true') return;
       boton.setAttribute('aria-busy', 'true');
@@ -747,6 +764,7 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
           return;
         }
         await resolver(datos, false);
+        this.#volarAlCarrito(boton);
         boton.classList.add('hb-carta__agregar--ok');
         boton.textContent = '✓';
         this.#aviso('Carta agregada al carrito.');
