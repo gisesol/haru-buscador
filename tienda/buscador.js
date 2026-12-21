@@ -49,8 +49,8 @@ export function prepararJuego(archivo) {
   return { id: archivo.juego, nombre: archivo.nombre, generado: archivo.generado, tablas: t, cartas };
 }
 
-export function estadoInicial(juego, expansion = '') {
-  return { juego, q: '', exp: expansion ? [expansion] : [], rar: [], tipo: [], arq: [], goat: false, pmin: null, pmax: null, orden: 'vendidos', stock: true };
+export function estadoInicial(juego, expansion = '', tipos = []) {
+  return { juego, q: '', exp: expansion ? [expansion] : [], rar: [], tipo: [...tipos], arq: [], goat: false, pmin: null, pmax: null, orden: 'vendidos', stock: true };
 }
 
 export function estadoDesdeURL(params, porDefecto) {
@@ -200,7 +200,7 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
       this.porTanda = Number(this.dataset.porTanda) || 24;
       this.moneda = this.dataset.moneda || '${{amount_with_comma_separator}}';
       this.raiz = this.dataset.raiz || '/';
-      const inicial = estadoInicial(this.dataset.juego || 'yugioh', this.dataset.expansion || '');
+      const inicial = estadoInicial(this.dataset.juego || 'yugioh', this.dataset.expansion || '', (this.dataset.tipo || '').split('|').filter(Boolean));
       this.#estado = estadoDesdeURL(new URLSearchParams(location.search), inicial);
       this.#armar();
       this.#cargarResumen();
