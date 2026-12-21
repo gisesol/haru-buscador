@@ -355,13 +355,13 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
             <span><b>Solo con stock</b><small data-ref="nstock"></small></span><span class="hb-switch__sw" aria-hidden="true"></span>
           </button>
         </div>
-        <div class="hb-sec" role="group" aria-labelledby="hbf-exp">
+        <div class="hb-sec" data-sec="exp" role="group" aria-labelledby="hbf-exp">
           <h3 class="hb-sec__h" id="hbf-exp">Expansión <small data-ref="sel-exp" hidden></small></h3>
           <input class="hb-mini" type="search" placeholder="Buscar expansión…" aria-label="Buscar expansión" data-ref="buscarExp" autocomplete="off">
           <ul class="hb-lista" data-ref="listaExp"></ul>
           <button type="button" class="hb-ver-mas" data-accion="ver-todas-exp" data-ref="verTodasExp" hidden></button>
         </div>
-        <div class="hb-sec" role="group" aria-labelledby="hbf-rar">
+        <div class="hb-sec" data-sec="rar" role="group" aria-labelledby="hbf-rar">
           <h3 class="hb-sec__h" id="hbf-rar">Rareza <small data-ref="sel-rar" hidden></small></h3>
           ${ygo ? `
           <input class="hb-mini" type="search" placeholder="Buscar rareza…" aria-label="Buscar rareza" data-ref="buscarRar" autocomplete="off">
@@ -369,12 +369,12 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
           <button type="button" class="hb-ver-mas" data-accion="ver-todas-rar" data-ref="verTodasRar" hidden></button>`
           : '<div class="hb-pills" data-ref="pillsRar"></div>'}
         </div>
-        <div class="hb-sec" role="group" aria-labelledby="hbf-tipo">
+        <div class="hb-sec" data-sec="tipo" role="group" aria-labelledby="hbf-tipo">
           <h3 class="hb-sec__h" id="hbf-tipo">Tipo de carta <small data-ref="sel-tipo" hidden></small></h3>
           <div class="hb-pills" data-ref="pillsTipo"></div>
         </div>
         ${ygo ? `
-        <div class="hb-sec" role="group" aria-labelledby="hbf-arq">
+        <div class="hb-sec" data-sec="arq" role="group" aria-labelledby="hbf-arq">
           <h3 class="hb-sec__h" id="hbf-arq">Arquetipo <small data-ref="sel-arq" hidden></small></h3>
           <div class="hb-ac__chips" data-ref="chipsArq"></div>
           <div class="hb-ac">
@@ -383,12 +383,12 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
             <ul class="hb-ac__lista" id="hbf-arq-lista" role="listbox" aria-label="Arquetipos" data-ref="listaArq" hidden></ul>
           </div>
         </div>
-        <div class="hb-sec">
+        <div class="hb-sec" data-sec="goat">
           <button type="button" class="hb-switch" role="switch" aria-checked="${e.goat}" data-accion="goat">
             <span><b>Formato GOAT</b><small data-ref="ngoat"></small></span><span class="hb-switch__sw" aria-hidden="true"></span>
           </button>
         </div>` : ''}
-        <div class="hb-sec" role="group" aria-labelledby="hbf-precio">
+        <div class="hb-sec" data-sec="precio" role="group" aria-labelledby="hbf-precio">
           <h3 class="hb-sec__h" id="hbf-precio">Precio</h3>
           <div class="hb-precio">
             <label>Desde<input type="number" inputmode="numeric" min="0" step="1" data-ref="pmin" value="${e.pmin ?? ''}" placeholder="$ mín."></label>
@@ -396,6 +396,9 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
           </div>
         </div>`;
       this.filtros.querySelectorAll('[data-ref]').forEach((el) => { this.refs[el.dataset.ref] = el; });
+      // Filtros que la tienda eligió ocultar desde el editor del tema.
+      const ocultar = new Set((this.dataset.ocultar || '').split(',').filter(Boolean));
+      this.filtros.querySelectorAll('[data-sec]').forEach((el) => { el.hidden = ocultar.has(el.dataset.sec); });
       if (ygo) delete this.refs.pillsRar;
       else { delete this.refs.buscarRar; delete this.refs.listaRar; delete this.refs.verTodasRar; }
       if (!ygo) { delete this.refs.chipsArq; delete this.refs.buscarArq; delete this.refs.listaArq; delete this.refs.ngoat; }
