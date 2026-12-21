@@ -12,6 +12,8 @@ export const ORDENES = [
   ['nuevos', 'Más nuevos'],
 ];
 const ORDEN_TIPOS_YGO = ['Monstruo', 'Mágica', 'Trampa', 'Fusión', 'Sincro', 'Xyz', 'Link', 'Péndulo', 'Skill', 'Token'];
+// Mismo ícono que los botones de agregar del tema (carrito con un más).
+const ICONO_AGREGAR = '<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" width="22" height="22"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16.608 9.421V6.906H3.392v8.016c0 .567.224 1.112.624 1.513.4.402.941.627 1.506.627H8.63M8.818 3h2.333c.618 0 1.212.247 1.649.686a2.35 2.35 0 0 1 .683 1.658v1.562H6.486V5.344c0-.622.246-1.218.683-1.658A2.33 2.33 0 0 1 8.82 3"/><path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M14.608 12.563v5m2.5-2.5h-5"/></svg>';
 const FILTROS = ['stock', 'exp', 'rar', 'tipo', 'arq', 'goat', 'precio', 'q'];
 const LISTAS = ['exp', 'rar', 'tipo', 'arq'];
 const PARAMS = ['juego', 'q', 'exp', 'rar', 'tipo', 'arq', 'goat', 'pmin', 'pmax', 'orden', 'stock'];
@@ -185,7 +187,7 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
     #mostradas = 0;
     #conteos = null;
     #observador = null;
-    #verTodasExp = false;
+    #verTodas = { exp: false, rar: false };
     #acIndice = -1;
     #temporizadores = {};
     #prefijo = PREFIJO_IMAGEN;
@@ -321,7 +323,7 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
       if (!conservar) {
         const e = this.#estado;
         this.#estado = { ...e, juego: id, exp: [], rar: [], tipo: [], arq: [], goat: false };
-        this.#verTodasExp = false;
+        this.#verTodas = { exp: false, rar: false };
       }
       this.refs.juegos.querySelectorAll('[data-juego]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.juego === id)));
       this.refs.total.textContent = 'Cargando cartas…';
@@ -361,7 +363,11 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
         </div>
         <div class="hb-sec" role="group" aria-labelledby="hbf-rar">
           <h3 class="hb-sec__h" id="hbf-rar">Rareza <small data-ref="sel-rar" hidden></small></h3>
-          <div class="hb-pills" data-ref="pillsRar"></div>
+          ${ygo ? `
+          <input class="hb-mini" type="search" placeholder="Buscar rareza…" aria-label="Buscar rareza" data-ref="buscarRar" autocomplete="off">
+          <ul class="hb-lista" data-ref="listaRar"></ul>
+          <button type="button" class="hb-ver-mas" data-accion="ver-todas-rar" data-ref="verTodasRar" hidden></button>`
+          : '<div class="hb-pills" data-ref="pillsRar"></div>'}
         </div>
         <div class="hb-sec" role="group" aria-labelledby="hbf-tipo">
           <h3 class="hb-sec__h" id="hbf-tipo">Tipo de carta <small data-ref="sel-tipo" hidden></small></h3>
@@ -390,6 +396,8 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
           </div>
         </div>`;
       this.filtros.querySelectorAll('[data-ref]').forEach((el) => { this.refs[el.dataset.ref] = el; });
+      if (ygo) delete this.refs.pillsRar;
+      else { delete this.refs.buscarRar; delete this.refs.listaRar; delete this.refs.verTodasRar; }
       if (!ygo) { delete this.refs.chipsArq; delete this.refs.buscarArq; delete this.refs.listaArq; delete this.refs.ngoat; }
     }
 
@@ -460,7 +468,7 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
         : '';
       return `<li class="hb-carta${c.d ? '' : ' hb-carta--agotada'}" data-id="${c.id}">
         <div class="hb-carta__img">${img}${c.d
-          ? `<button type="button" class="hb-carta__agregar" data-accion="agregar" data-variante="${c.v}" aria-label="Agregar ${titulo} al carrito">+</button>`
+          ? `<button type="button" class="hb-carta__agregar" data-accion="agregar" data-variante="${c.v}" aria-label="Agregar ${titulo} al carrito">${ICONO_AGREGAR}</button>`
           : '<span class="hb-carta__agotado">Agotado</span>'}</div>
         <h3 class="hb-carta__titulo"><a class="hb-carta__link" href="${this.raiz}products/${encodeURIComponent(c.h)}">${titulo}</a></h3>
         ${rareza ? `<span class="hb-carta__rareza">${esc(rareza)}</span>` : ''}
@@ -483,21 +491,10 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
         if (sel) { sel.hidden = !e[clave].length; sel.textContent = `${e[clave].length} ${e[clave].length === 1 ? 'elegida' : 'elegidas'}`; }
       }
 
-      // Expansiones: las elegidas arriba, después por cantidad.
-      const filtroExp = normalizar(this.refs.buscarExp?.value || '');
-      const exps = t.expansion.map((nombre, i) => ({ nombre, n: k.exp.get(i) || 0, on: e.exp.includes(nombre) }))
-        .filter((x) => x.on || x.n > 0 || filtroExp)
-        .filter((x) => !filtroExp || normalizar(x.nombre).includes(filtroExp))
-        .sort((a, b) => (b.on - a.on) || (b.n - a.n) || a.nombre.localeCompare(b.nombre));
-      const limite = this.#verTodasExp || filtroExp ? exps.length : Math.max(8, e.exp.length);
-      this.refs.listaExp.innerHTML = exps.slice(0, limite).map((x) => this.#casilla('exp', x)).join('')
-        || '<li class="hb-check hb-check--cero">No hay expansiones con ese nombre</li>';
-      const resto = exps.length - limite;
-      this.refs.verTodasExp.hidden = resto <= 0 && !this.#verTodasExp;
-      this.refs.verTodasExp.textContent = this.#verTodasExp ? 'Ver menos' : `Ver todas (${exps.length})`;
-      if (filtroExp) this.refs.verTodasExp.hidden = true;
-
-      this.refs.pillsRar.innerHTML = this.#pills('rar', t.rareza, k.rar, (a, b) => b.n - a.n || a.nombre.localeCompare(b.nombre));
+      // Listas con buscador: las elegidas arriba, después por cantidad.
+      this.#pintarLista('exp', 'expansion', 'Exp', 'expansiones');
+      if (this.refs.listaRar) this.#pintarLista('rar', 'rareza', 'Rar', 'rarezas');
+      else this.refs.pillsRar.innerHTML = this.#pills('rar', t.rareza, k.rar, (a, b) => b.n - a.n || a.nombre.localeCompare(b.nombre));
       const ordenTipo = this.#juego.id === 'yugioh'
         ? (a, b) => ORDEN_TIPOS_YGO.indexOf(a.nombre) - ORDEN_TIPOS_YGO.indexOf(b.nombre)
         : (a, b) => b.n - a.n || a.nombre.localeCompare(b.nombre);
@@ -507,6 +504,23 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
         this.refs.chipsArq.innerHTML = e.arq.map((a) => `<button type="button" class="hb-chip" data-quitar="arq" data-valor="${esc(a)}" aria-label="Quitar arquetipo ${esc(a)}">${esc(a)}</button>`).join('');
         this.#pintarSugerencias();
       }
+    }
+
+    #pintarLista(clave, tabla, sufijo, plural) {
+      const e = this.#estado;
+      const mapa = this.#conteos[clave];
+      const buscar = normalizar(this.refs[`buscar${sufijo}`]?.value || '');
+      const items = this.#juego.tablas[tabla].map((nombre, i) => ({ nombre, n: mapa.get(i) || 0, on: e[clave].includes(nombre) }))
+        .filter((x) => x.on || x.n > 0 || buscar)
+        .filter((x) => !buscar || normalizar(x.nombre).includes(buscar))
+        .sort((a, b) => (b.on - a.on) || (b.n - a.n) || a.nombre.localeCompare(b.nombre));
+      const todas = this.#verTodas[clave];
+      const limite = todas || buscar ? items.length : Math.max(8, e[clave].length);
+      this.refs[`lista${sufijo}`].innerHTML = items.slice(0, limite).map((x) => this.#casilla(clave, x)).join('')
+        || `<li class="hb-check hb-check--cero">No hay ${plural} con ese nombre</li>`;
+      const boton = this.refs[`verTodas${sufijo}`];
+      boton.hidden = Boolean(buscar) || (items.length - limite <= 0 && !todas);
+      boton.textContent = todas ? 'Ver menos' : `Ver todas (${items.length})`;
     }
 
     #casilla(clave, x) {
@@ -582,6 +596,7 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
       this.refs.q.value = '';
       this.querySelector('[data-accion="borrar-q"]').hidden = true;
       if (this.refs.buscarExp) this.refs.buscarExp.value = '';
+      if (this.refs.buscarRar) this.refs.buscarRar.value = '';
       if (this.refs.buscarArq) this.refs.buscarArq.value = '';
       if (this.refs.pmin) this.refs.pmin.value = '';
       if (this.refs.pmax) this.refs.pmax.value = '';
@@ -628,7 +643,8 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
         case 'limpiar': this.#limpiar(); break;
         case 'stock': this.#cambiar({ stock: !this.#estado.stock }); break;
         case 'goat': this.#cambiar({ goat: !this.#estado.goat }); break;
-        case 'ver-todas-exp': this.#verTodasExp = !this.#verTodasExp; this.#pintarFiltros(); break;
+        case 'ver-todas-exp': this.#verTodas.exp = !this.#verTodas.exp; this.#pintarFiltros(); break;
+        case 'ver-todas-rar': this.#verTodas.rar = !this.#verTodas.rar; this.#pintarFiltros(); break;
         case 'borrar-q': this.refs.q.value = ''; el.hidden = true; this.#cambiar({ q: '' }); this.refs.q.focus(); break;
         case 'mas': this.#mostrarMas(); break;
         case 'agregar': this.#agregar(el); break;
@@ -640,7 +656,7 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
       if (el === this.refs.q) {
         this.querySelector('[data-accion="borrar-q"]').hidden = !el.value;
         this.#esperar('q', 180, () => this.#cambiar({ q: el.value.trim() }, { volverArriba: false }));
-      } else if (el === this.refs.buscarExp) {
+      } else if (el === this.refs.buscarExp || el === this.refs.buscarRar) {
         this.#pintarFiltros();
       } else if (el === this.refs.buscarArq) {
         this.#acIndice = -1;
@@ -731,7 +747,7 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('haru-buscador')) 
         boton.classList.add('hb-carta__agregar--ok');
         boton.textContent = '✓';
         this.#aviso('Carta agregada al carrito.');
-        setTimeout(() => { boton.classList.remove('hb-carta__agregar--ok'); boton.textContent = '+'; }, 1800);
+        setTimeout(() => { boton.classList.remove('hb-carta__agregar--ok'); boton.innerHTML = ICONO_AGREGAR; }, 1800);
       } catch (error) {
         console.error('[haru-buscador]', error);
         diferido?.reject(error);

@@ -70,6 +70,7 @@
 .hb-carta__agotado { position: absolute; left: 8px; top: 8px; background: var(--hb-tinta); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
 .hb-carta--agotada .hb-carta__img img { opacity: .55; }
 .hb-carta__agregar { position: absolute; z-index: 2; right: 8px; bottom: 8px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--hb-acento); color: #fff; font-size: 24px; font-weight: 700; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,.3); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.hb-carta__agregar svg { display: block; width: 22px; height: 22px; }
 .hb-carta__agregar[aria-busy="true"] { opacity: .6; cursor: progress; }
 .hb-carta__agregar--ok { background: #1a7f37; }
 .hb-centinela { height: 1px; }
@@ -138,7 +139,7 @@
 @media (min-width: 990px) {
   .hb { padding-left: 24px; padding-right: 24px; }
   .hb-cuerpo { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 32px; align-items: start; }
-  .hb-lateral { display: block; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 6px; }
+  .hb-lateral { display: block; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 6px; padding-bottom: 140px; }
   .hb-lateral > h2 { font-size: 17px; margin: 6px 0 0; }
   .hb-btn-filtrar { display: none; }
   .hb-barra { justify-content: flex-end; }
