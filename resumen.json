@@ -1,0 +1,41 @@
+{
+ "generado": "2026-12-26T16:23:08.928Z",
+ "prefijoImagen": "https://cdn.shopify.com/s/files/1/0797/1219/0699/files/",
+ "juegos": [
+  {
+   "id": "yugioh",
+   "nombre": "Yu-Gi-Oh!",
+   "archivo": "yugioh.json",
+   "cartas": 13104,
+   "disponibles": 9786
+  },
+  {
+   "id": "onepiece",
+   "nombre": "One Piece",
+   "archivo": "onepiece.json",
+   "cartas": 2753,
+   "disponibles": 2539
+  },
+  {
+   "id": "dragonball",
+   "nombre": "Dragon Ball FW",
+   "archivo": "dragonball.json",
+   "cartas": 741,
+   "disponibles": 675
+  },
+  {
+   "id": "riftbound",
+   "nombre": "Riftbound",
+   "archivo": "riftbound.json",
+   "cartas": 576,
+   "disponibles": 531
+  },
+  {
+   "id": "lorcana",
+   "nombre": "Lorcana",
+   "archivo": "lorcana.json",
+   "cartas": 78,
+   "disponibles": 78
+  }
+ ]
+}
